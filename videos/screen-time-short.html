@@ -1,0 +1,188 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:540px;height:960px;overflow:hidden;background:#0f1b2d;font-family:Inter,"Noto Color Emoji",sans-serif;color:#fff}
+#bg{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 0%,#1d3557 0%,#0f1b2d 60%,#0a1220 100%)}
+.blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.35}
+#b1{width:340px;height:340px;background:#ffc83d}
+#b2{width:300px;height:300px;background:#3d8bff}
+#brand{position:absolute;top:58px;left:0;right:0;text-align:center}
+#brand span{display:inline-block;padding:7px 16px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);font-weight:800;font-size:13px;letter-spacing:.14em}
+#prog{position:absolute;top:0;left:0;height:6px;background:#ffc83d}
+.scene{position:absolute;left:30px;right:30px;top:120px;height:430px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:0}
+.h1{font-weight:900;font-size:46px;line-height:1.05;letter-spacing:-.02em}
+.y{color:#ffc83d}.g{color:#3ddc84}.r{color:#ff5a5f}
+.small{font-weight:700;font-size:18px;opacity:.8;letter-spacing:.04em}
+.card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:28px;padding:28px 26px;width:100%}
+.tag{display:inline-block;font-weight:900;font-size:16px;letter-spacing:.16em;padding:6px 14px;border-radius:10px;background:#ffc83d;color:#0f1b2d}
+.emoji{font-family:"Noto Color Emoji";line-height:1}
+#cap{position:absolute;left:28px;right:28px;top:580px;text-align:center;font-weight:900;font-size:34px;line-height:1.18;letter-spacing:-.01em;text-shadow:0 3px 0 rgba(0,0,0,.45)}
+#cap .w{display:inline-block;margin:0 5px;opacity:.38;transition:none}
+#cap .w.on{opacity:1}
+#cap .w.now{color:#ffc83d}
+.row{display:flex;align-items:center;gap:14px;width:100%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:16px 18px;margin:8px 0;text-align:left;font-weight:800;font-size:23px}
+.row .emoji{font-size:34px}
+.row .txt{flex:1}
+.box{width:42px;height:42px;border-radius:12px;border:3px solid rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:#0f1b2d}
+.tile{flex:1;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:22px;padding:20px 6px;font-weight:800;font-size:19px}
+.tile .emoji{font-size:52px;display:block;margin-bottom:10px}
+</style></head>
+<body>
+<div id="bg"><div class="blob" id="b1"></div><div class="blob" id="b2"></div></div>
+<div id="prog"></div>
+<div id="brand"><span>DAD TECH · REAL LIFE</span></div>
+
+<!-- S0 hook -->
+<div class="scene" id="s0">
+  <div class="emoji" id="s0i" style="font-size:120px;position:relative">📱<span id="s0b" style="position:absolute;right:-26px;top:-14px;font-family:Inter;font-weight:900;font-size:30px;background:#ff5a5f;color:#fff;border-radius:999px;width:58px;height:58px;display:flex;align-items:center;justify-content:center;border:4px solid #0f1b2d">6</span></div>
+  <div class="h1" id="s0a" style="margin-top:30px">How much screen time is</div>
+  <div class="h1 y" id="s0c" style="font-size:72px;margin-top:6px">TOO MUCH?</div>
+</div>
+
+<!-- S1 magic number -->
+<div class="scene" id="s1">
+  <div class="small">THE MAGIC NUMBER</div>
+  <div style="display:flex;gap:12px;margin:24px 0;align-items:flex-end">
+    <div class="card" style="width:110px;padding:14px 0"><div class="h1" id="d1" style="font-size:86px">?</div></div>
+    <div class="h1" style="font-size:40px;padding-bottom:22px">hrs / day</div>
+  </div>
+  <div id="stamp" class="h1 r" style="font-size:54px;border:6px solid #ff5a5f;border-radius:18px;padding:8px 18px">THERE ISN'T ONE</div>
+</div>
+
+<!-- S2 ages 2-5 -->
+<div class="scene" id="s2">
+  <div class="tag">AGES 2–5</div>
+  <svg width="230" height="230" viewBox="0 0 230 230" style="margin:26px 0 10px">
+    <circle cx="115" cy="115" r="96" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="22"/>
+    <circle id="ring" cx="115" cy="115" r="96" fill="none" stroke="#ffc83d" stroke-width="22" stroke-linecap="round" transform="rotate(-90 115 115)" stroke-dasharray="603" stroke-dashoffset="603"/>
+    <text x="115" y="118" text-anchor="middle" font-family="Inter" font-weight="900" font-size="62" fill="#fff">1 hr</text>
+    <text x="115" y="154" text-anchor="middle" font-family="Inter" font-weight="700" font-size="20" fill="rgba(255,255,255,.75)">per day</text>
+  </svg>
+  <div class="small">pediatrician guidance</div>
+</div>
+
+<!-- S3 age 6+ -->
+<div class="scene" id="s3">
+  <div class="tag" style="background:#3ddc84">AGE 6+</div>
+  <div style="position:relative;margin:30px 0 14px">
+    <div class="h1" style="font-size:84px;opacity:.55">1 hr/day</div>
+    <div id="strike" style="position:absolute;left:-10px;top:50%;height:10px;background:#ff5a5f;border-radius:6px;width:0"></div>
+  </div>
+  <div class="h1 g" id="s3b" style="font-size:50px">NO SET NUMBER</div>
+  <div class="small" id="s3c" style="margin-top:18px">American Academy of Pediatrics</div>
+</div>
+
+<!-- S4 three things -->
+<div class="scene" id="s4">
+  <div class="h1" style="font-size:36px;margin-bottom:26px">Screens can't push out…</div>
+  <div style="display:flex;gap:12px;width:100%">
+    <div class="tile" id="t1"><span class="emoji">😴</span>Sleep</div>
+    <div class="tile" id="t2"><span class="emoji">🏃</span>Exercise</div>
+    <div class="tile" id="t3"><span class="emoji">🏡</span>Real life</div>
+  </div>
+</div>
+
+<!-- S5 flip -->
+<div class="scene" id="s5" style="perspective:800px">
+  <div class="emoji" style="font-size:90px;margin-bottom:20px" id="s5i">🔄</div>
+  <div class="h1 y" id="s5a" style="font-size:66px">FLIP THE QUESTION</div>
+</div>
+
+<!-- S6 checklist -->
+<div class="scene" id="s6">
+  <div class="small" style="margin-bottom:14px">TODAY, DID THEY…</div>
+  <div class="row" id="r1"><span class="emoji">😴</span><span class="txt">Sleep 9–12 hours?</span><span class="box" id="c1"></span></div>
+  <div class="row" id="r2"><span class="emoji">🏃</span><span class="txt">Move for an hour?</span><span class="box" id="c2"></span></div>
+  <div class="row" id="r3"><span class="emoji">🤝</span><span class="txt">Get screen-free time with you?</span><span class="box" id="c3"></span></div>
+</div>
+
+<!-- S9 result -->
+<div class="scene" id="s9">
+  <div class="h1 g" id="s9a" style="font-size:130px">3/3</div>
+  <div class="h1" style="font-size:40px;margin-top:10px">You're probably<br>doing fine <span class="emoji">👍</span></div>
+</div>
+
+<!-- S10 rule -->
+<div class="scene" id="s10">
+  <div class="tag">RULE WORTH STEALING</div>
+  <div style="position:relative;width:160px;height:160px;margin:30px 0 18px">
+    <div class="emoji" id="ph" style="position:absolute;inset:0;font-size:130px;display:flex;align-items:center;justify-content:center">📱</div>
+    <div class="emoji" id="mn" style="position:absolute;inset:0;font-size:130px;display:flex;align-items:center;justify-content:center;opacity:0">🌙</div>
+  </div>
+  <div class="h1" style="font-size:44px">Screens off <span class="y">1 hour</span><br>before bed</div>
+</div>
+
+<!-- END -->
+<div class="scene" id="se">
+  <div class="h1" style="font-size:40px">Real life. Real kid.<br><span class="y">Tech that earns its spot.</span></div>
+  <div class="card" style="margin-top:34px;width:auto;padding:16px 26px"><div class="h1" style="font-size:28px">@youraveragetechy</div></div>
+</div>
+
+<div id="cap"></div>
+
+<script>
+const LINES=[
+ [0,3.3176,"How much screen time is too much for a six-year-old?"],
+ [3.3176,3.3176,"I went looking for the magic number. There isn't one."],
+ [6.6351,4.3624,"For ages two to five, pediatricians say about one hour a day."],
+ [10.9976,4.2057,"But at six, the American Academy of Pediatrics drops the number."],
+ [15.2033,5.3290,"Their rule is: screens can't push out sleep, exercise, or real life."],
+ [20.5322,1.8024,"So flip the question."],
+ [22.3347,2.3510,"Did they sleep nine to twelve hours?"],
+ [24.6857,1.8024,"Did they move for an hour?"],
+ [26.4882,2.3510,"Did you get some screen-free time together?"],
+ [28.8392,2.9257,"Three yeses? You're probably doing fine."],
+ [31.7649,4.4408,"And one rule worth stealing: screens off an hour before bed."]
+];
+const TOTAL=38.2, VO_END=36.2057;
+// word timings: spread by letters, speech occupies ~88% of each clip
+const WORDS=LINES.map(([s,d,txt])=>{const ws=txt.split(' ');const w=ws.map(x=>x.replace(/[^A-Za-z0-9]/g,'').length+1.5);const tot=w.reduce((a,b)=>a+b,0);let acc=s+0.05;const sp=d*0.88;return ws.map((x,i)=>{const st=acc;acc+=w[i]/tot*sp;return {t:x,s:st}})});
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const eo=x=>1-Math.pow(1-cl(x),3);
+const back=x=>{x=cl(x);const c=1.70158;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+function show(id,t,a,b,fade=.25){const el=$(id);const o=cl((t-a)/fade)*cl((b-t)/fade);el.style.opacity=o;return o}
+function pop(id,t,a,dur=.35){const el=$(id);const k=back((t-a)/dur);el.style.transform=`scale(${.6+.4*k})`;el.style.opacity=cl((t-a)/.15)}
+function wordTime(li,word){const w=WORDS[li].find(x=>x.t.toLowerCase().replace(/[^a-z0-9]/g,'').startsWith(word));return w?w.s:LINES[li][0]}
+let capLine=-1;
+function render(t){
+  $('prog').style.width=(cl(t/TOTAL)*100)+'%';
+  $('b1').style.transform=`translate(${-80+60*Math.sin(t*.4)}px,${560+80*Math.cos(t*.3)}px)`;
+  $('b2').style.transform=`translate(${300+50*Math.cos(t*.35)}px,${40+70*Math.sin(t*.45)}px)`;
+  const L=i=>LINES[i][0];
+  // S0
+  show('s0',t,-1,L(1));pop('s0i',t,0.0);pop('s0a',t,0.3);pop('s0c',t,wordTime(0,'too'),.4);
+  $('s0b').style.transform=`scale(${back((t-wordTime(0,'six'))/.35)})`;
+  // S1
+  show('s1',t,L(1),L(2));
+  const stampT=wordTime(1,'there');
+  $('d1').textContent = t<stampT ? (t<L(1)+.4?'?':String(Math.floor(t*14)%9+1)) : '?';
+  const st=$('stamp');const sk=cl((t-stampT)/.25);st.style.opacity=sk;st.style.transform=`rotate(-6deg) scale(${1.8-0.8*eo(sk)})`;
+  // S2
+  show('s2',t,L(2),L(3));$('ring').setAttribute('stroke-dashoffset',603*(1-eo((t-wordTime(2,'one'))/1.2)));
+  // S3
+  show('s3',t,L(3),L(4));$('strike').style.width=(eo((t-wordTime(3,'drops'))/.4)*105)+'%';
+  pop('s3b',t,wordTime(3,'drops')+.3);pop('s3c',t,wordTime(3,'american'),.3);
+  // S4
+  show('s4',t,L(4),L(5));pop('t1',t,wordTime(4,'sleep'));pop('t2',t,wordTime(4,'exercise'));pop('t3',t,wordTime(4,'real'));
+  // S5
+  show('s5',t,L(5),L(6),.15);const fk=eo((t-L(5))/.6);$('s5a').style.transform=`rotateX(${180*(1-fk)}deg)`;$('s5i').style.transform=`rotate(${-360*fk}deg)`;
+  // S6-8
+  show('s6',t,L(6),L(9));
+  [[1,6],[2,7],[3,8]].forEach(([n,li])=>{pop('r'+n,t,L(li),.35);const ck=t>L(li)+LINES[li][1]-.35;const b=$('c'+n);b.textContent=ck?'✓':'';b.style.background=ck?'#3ddc84':'transparent';b.style.borderColor=ck?'#3ddc84':'rgba(255,255,255,.5)';b.style.transform=`scale(${ck?back((t-(L(li)+LINES[li][1]-.35))/.3):1})`});
+  // S9
+  show('s9',t,L(9),L(10));pop('s9a',t,L(9),.45);
+  // S10
+  show('s10',t,L(10),VO_END+.1);const mk=cl((t-wordTime(10,'off'))/.5);$('ph').style.opacity=1-mk;$('mn').style.opacity=mk;$('ph').style.filter=`brightness(${1-mk*.8})`;
+  // end
+  show('se',t,VO_END+.1,TOTAL+1);
+  // captions
+  let li=-1;for(let i=0;i<LINES.length;i++){if(t>=LINES[i][0]-.05&&t<LINES[i][0]+LINES[i][1])li=i}
+  const cap=$('cap');
+  if(li!==capLine){capLine=li;cap.innerHTML=li<0?'':WORDS[li].map(w=>`<span class="w">${w.t}</span>`).join(' ')}
+  if(li>=0){const sp=cap.querySelectorAll('.w');let cur=-1;WORDS[li].forEach((w,i)=>{if(t>=w.s)cur=i});sp.forEach((s,i)=>{s.classList.toggle('on',i<=cur);s.classList.toggle('now',i===cur)})}
+}
+window.render=render;render(0);
+</script>
+</body></html>
