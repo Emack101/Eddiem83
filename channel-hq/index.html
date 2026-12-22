@@ -144,7 +144,7 @@ dialog form{padding:22px max(18px,3vw) 40px;display:grid;gap:18px}
 /* ---------- settings: Notion sources behind each channel ---------- */
 const CH={
  tech:{name:'Average Techy',ds:'eb4e574d-1839-4b86-9f7c-4ea2a0a252c0',stype:'status',cat:'Lane',cats:['Tech','Family / Dad','Hybrid','Other'],stats:true,db:'https://app.notion.com/p/7759da60eb25451789217d495f5669df',handle:'@youraveragetechy'},
- car:{name:'Car Deal Decoded',ds:'42f4efe0-cfa3-81b3-b946-000ba5a32c3e',stype:'select',cat:'Topic',cats:['Financing','Car Buying','F&I Products','Rates & Market'],stats:false,db:'https://app.notion.com/p/42f4efe0cfa38185b33ad5042243b50c'}};
+ car:{name:'Car Deal Decoded',ds:'42f4efe0-cfa3-81b3-b946-000ba5a32c3e',stype:'select',cat:'Topic',cats:['Financing','Car Buying','F&I Products','Rates & Market'],stats:true,db:'https://app.notion.com/p/42f4efe0cfa38185b33ad5042243b50c'}};
 const SCORE='41b4efe0-cfa3-81df-84c0-000bfabb4ef2',GOALS='1a7e4c66-e868-482a-a761-8a6e36090a78',EXPS='41b4efe0-cfa3-8145-b68a-000bb8fc602d';
 const HQ='40d4efe0cfa38181a123c1f42973047e',PLAY='41b4efe0cfa381c3a6d1e00a58df13dd';
 const ST=[['💡 Idea','Idea'],['📝 Scripting','Scripting'],['🎥 Filming','Filming'],['✂️ Editing','Editing'],['📅 Scheduled','Scheduled'],['✅ Published','Published']];
@@ -229,7 +229,7 @@ function needs(list){
  const gen=(ch,t,s,b)=>out.push(`<li class="${ch}"><span class="dot"></span><div class="t"><b>${t}</b><br><small>${s}</small></div>${b}</li>`);
  for(const ch of chans()){const m=list.filter(v=>v.ch==ch);
   if(!m.some(v=>v.fmt=='Long-form'&&v.date&&v.date>now&&v.status!=PUB))gen(ch,'No long-form on the schedule',CH[ch].name+' has nothing longer than a Short coming up',`<button class="sm" data-goto="board" data-fmt="Long-form">Pick one</button>`);
-  if(CH[ch].stats&&S.data[ch+'pub']){const k=m.filter(v=>v.status==PUB&&v.date&&gap(v.date)<=-7&&v.views==null).length;if(k)gen(ch,n2(k,'video')+' with no 7-day views logged','Until these are in, you can’t see which lane is working',`<button class="sm" data-goto="numbers">Log views</button>`)}}
+  if(CH[ch].stats&&S.data[ch+'pub']){const k=m.filter(v=>v.status==PUB&&v.date&&gap(v.date)<=-7&&v.views==null).length;if(k)gen(ch,n2(k,'video')+' with no 7-day views logged','Until these are in, you can’t see which '+CH[ch].cat.toLowerCase()+' is working',`<button class="sm" data-goto="numbers">Log views</button>`)}}
  return out;
 }
 function map(list){
@@ -273,21 +273,21 @@ function calendar(){
 /* ---------- numbers ---------- */
 const weekStart=()=>{const n=new Date(),b=(n.getDay()+6)%7;return add(n,-b-(n.getDay()==0?0:7))};
 function numbers(){
- if(S.ch=='car')return`<h1>No numbers for Car Deal Decoded yet</h1><p class="lead">It isn’t connected to vidIQ, and its Notion pipeline has no views or subscriber fields. Connect the channel in vidIQ and ask Claude to add those fields, and this page can track it too.</p>`;
+ const T1=S.ch!='car';
  const yt=S.data.yt,sc=(S.data.score||[]).map(r=>({w:parseD(r['date:Week of:start']),t:plain(r.Week),v:r.Views,n:r['New subs'],k:plain(r['What worked'])})).sort((a,b)=>(b.w||0)-(a.w||0));
  const ws=weekStart(),posted=f=>vids(true).filter(v=>v.ch=='tech'&&v.status==PUB&&v.fmt==f&&v.date&&v.date>=ws&&v.date<add(ws,7)).length;
- const P=vids(true).filter(v=>v.ch=='tech'&&v.status==PUB&&v.date&&gap(v.date)<=-7).sort((a,b)=>b.date-a.date),logged=P.filter(v=>v.views!=null);
- const lanes=CH.tech.cats.map(c=>{const x=logged.filter(v=>v.cat==c);return{c,n:x.length,a:x.reduce((s,v)=>s+v.views,0)/x.length}}).filter(x=>x.n).sort((a,b)=>b.a-a.a);
+ const P=vids().filter(v=>v.status==PUB&&v.date&&gap(v.date)<=-7).sort((a,b)=>b.date-a.date),logged=P.filter(v=>v.views!=null);
+ const lanes=chans().flatMap(h=>CH[h].cats.map(c=>[h,c])).map(([h,c])=>{const x=logged.filter(v=>v.ch==h&&v.cat==c);return{h,c,n:x.length,a:x.reduce((s,v)=>s+v.views,0)/x.length}}).filter(x=>x.n).sort((a,b)=>b.a-a.a);
  const goal=yt&&yt.subscriberCount>=500?1000:500,mx=Math.max(1,...sc.map(r=>r.v?r.n/r.v*1e3:0));
  const f=(id,l,t='number',d='')=>`<label>${l}<input id="${id}" type="${t}"${t=='number'?' min="0" step="any" inputmode="decimal"':''} value="${val(id,d)}"></label>`;
- return`<h1>${yt?`Average Techy: ${num(yt.subscriberCount)} subscribers, ${num(Math.max(0,goal-yt.subscriberCount))} to go`:'Average Techy numbers'}</h1>
+ return(T1?`<h1>${yt?`Average Techy: ${num(yt.subscriberCount)} subscribers, ${num(Math.max(0,goal-yt.subscriberCount))} to go`:'Average Techy numbers'}</h1>
  ${yt?`<div class="tech"><div class="prog"><i style="width:${Math.min(100,yt.subscriberCount/goal*100)}%"></i></div><p class="lead">${goal} subscribers is the ${goal==500?'first Partner Program bar, for fan funding':'ad revenue bar'}. Watch hours or Shorts views count too. The channel has ${num(yt.viewCount)} views across ${num(yt.videoCount)} videos, or ${(yt.subscriberCount/yt.viewCount*1e3).toFixed(1)} subscribers per 1,000 views.</p></div>`:`<p class="lead">${E(S.err.yt?'Live subscriber count is unavailable: '+S.err.yt:'Checking vidIQ for the live subscriber count.')}</p>`}
- <section><div class="head"><h2>Weekly scorecard</h2><small>Saves to your Weekly Scorecard in Notion</small></div>
+ <section><div class="head"><h2>Average Techy weekly scorecard</h2><small>Saves to your Weekly Scorecard in Notion</small></div>
  <form id="score" class="grid">${f('s-week','Week starting','date',key(ws))}${f('s-views','Views')}${f('s-new','New subscribers')}${f('s-total','Total subscribers','number',yt?.subscriberCount)}${f('s-hours','Watch hours')}${f('s-shorts','Shorts posted','number',posted('Short'))}${f('s-long','Long-forms posted','number',posted('Long-form'))}<label class="wide">What worked<input id="s-worked" value="${val('s-worked')}"></label><button class="go">Save this week</button></form>
- <div class="tech" style="margin-top:22px">${sc.length?sc.slice(0,12).map(r=>{const x=r.v?r.n/r.v*1e3:0;return`<div class="barrow"><span>${E(r.t)}</span><i style="width:${x/mx*100}%"></i><b>${x.toFixed(1)}</b></div>${r.k?`<small>${E(r.k)}</small>`:''}`}).join('')+'<small>Subscribers per 1,000 views</small>':'<small>No weeks logged yet. The first one starts your subscribers per 1,000 views chart.</small>'}</div></section>
+ <div class="tech" style="margin-top:22px">${sc.length?sc.slice(0,12).map(r=>{const x=r.v?r.n/r.v*1e3:0;return`<div class="barrow"><span>${E(r.t)}</span><i style="width:${x/mx*100}%"></i><b>${x.toFixed(1)}</b></div>${r.k?`<small>${E(r.k)}</small>`:''}`}).join('')+'<small>Subscribers per 1,000 views</small>':'<small>No weeks logged yet. The first one starts your subscribers per 1,000 views chart.</small>'}</div></section>`:`<h1>Car Deal Decoded numbers</h1><p class="lead">Log each video’s views and subscribers a week after it goes out. The live subscriber count will need the channel connected in vidIQ.</p>`)+`
  <section><div class="head"><h2>Views after 7 days</h2><small>${logged.length} of ${P.length} logged</small></div>
- ${lanes.length?`<div class="tech" style="margin-bottom:20px">${lanes.map(l=>`<div class="barrow"><span>${E(l.c)}</span><i style="width:${l.a/Math.max(1,lanes[0].a)*100}%"></i><b>${num(Math.round(l.a))}</b></div>`).join('')}<small>Average views by lane, from logged videos</small></div>`:''}
- <table class="stack"><thead><tr><th>Video</th><th>Views</th><th>Subs gained</th><th></th></tr></thead><tbody>${P.slice(0,S.more).map(v=>{const k=v.id.slice(-32);return`<tr><td><div><button class="lnk" data-open="${E(v.id)}">${E(v.title)}</button><br><small>${D(v.date)}${v.cat?', '+E(v.cat):''}</small></div></td><td data-l="Views"><input id="v-${k}" type="number" min="0" aria-label="Views" value="${val('v-'+k,v.views)}"></td><td data-l="Subs gained"><input id="g-${k}" type="number" min="0" aria-label="Subs gained" value="${val('g-'+k,v.subs)}"></td><td><button class="sm" data-log="${E(v.id)}">Save</button></td></tr>`}).join('')}</tbody></table>
+ ${lanes.length?`<div style="margin-bottom:20px">${lanes.map(l=>`<div class="barrow ${l.h}"><span>${E(l.c)}</span><i style="width:${l.a/Math.max(1,lanes[0].a)*100}%"></i><b>${num(Math.round(l.a))}</b></div>`).join('')}<small>Average views by lane or topic, from logged videos</small></div>`:''}
+ ${P.length?`<table class="stack"><thead><tr><th>Video</th><th>Views</th><th>Subs gained</th><th></th></tr></thead><tbody>${P.slice(0,S.more).map(v=>{const k=v.id.slice(-32);return`<tr class="${v.ch}"><td><div><span class="dot"></span> <button class="lnk" data-open="${E(v.id)}">${E(v.title)}</button><br><small>${D(v.date)}${v.cat?', '+E(v.cat):''}</small></div></td><td data-l="Views"><input id="v-${k}" type="number" min="0" aria-label="Views" value="${val('v-'+k,v.views)}"></td><td data-l="Subs gained"><input id="g-${k}" type="number" min="0" aria-label="Subs gained" value="${val('g-'+k,v.subs)}"></td><td><button class="sm" data-log="${E(v.id)}">Save</button></td></tr>`}).join('')}</tbody></table>`:'<p class="empty">No published video is a week old yet. Each one shows up here 7 days after it goes out.</p>'}
  ${P.length>S.more?`<p style="margin-top:14px"><button id="more">Show 20 more</button></p>`:''}</section>`;
 }
 
