@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Channel HQ</title>
+<meta name="claude:search" content="A headquarters for running two video channels from one page. It shows upcoming uploads as two transit-style lines, a list of what needs attention, a drag and drop pipeline board, a month calendar, a numbers log, and goals and to-dos. Changes save to the viewer's Notion. Also known as a content calendar, creator dashboard, video pipeline or kanban board.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111418,#f3f5f7);--mute:light-dark(#5a626c,#a3acb7);--line:light-dark(#dfe2e6,#2b313a);--soft:light-dark(#f3f4f6,#181d24);--tech:light-dark(#0a5cff,#6b9dff);--car:light-dark(#e6261f,#ff6a62);--on:light-dark(#fff,#0e1116);--amber:#ffb400}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.tech{--c:var(--tech)}.car{--c:var(--car)}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.05;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:24px;line-height:1.15;font-weight:800;letter-spacing:-.01em}
+h3{font-size:16px;font-weight:800}
+small,.m{color:var(--mute);font-size:14px}
+a{color:inherit;text-underline-offset:3px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;border-radius:22px;padding:8px 18px;font-weight:600;background:var(--soft)}
+button:hover{background:var(--line)}
+button.go{background:var(--ink);color:var(--bg)}button.go:hover{opacity:.85}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--tech);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;font-size:16px;padding:9px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg)}
+textarea{min-height:84px;resize:vertical}
+label{display:grid;gap:4px;font-size:14px;font-weight:600}
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;padding-block:12px}
+header b{font-size:20px;font-weight:800;letter-spacing:-.01em}
+nav{display:flex;overflow-x:auto;gap:2px;scrollbar-width:none}
+nav a{flex:none;padding:10px 12px;text-decoration:none;font-weight:600;color:var(--mute);border-bottom:4px solid transparent}
+nav a[aria-current]{color:var(--ink);border-color:var(--ink)}
+#new{margin-left:auto}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:16px 0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1.5px solid var(--line);background:none;display:flex;gap:8px;align-items:center;padding-inline:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none;display:inline-block}
+#sync{margin-left:auto}
+main{padding-block:28px 72px}
+section{margin-top:52px}
+.head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:16px}.head>:last-child:not(:first-child){margin-left:auto}
+.lead{margin-top:10px;font-size:18px;color:var(--mute);max-width:64ch}
+.note{background:var(--amber);color:#1b1300;padding:14px 18px;border-radius:8px;margin-bottom:20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.note button{background:#1b1300;color:#fff}
+
+/* line map */
+.map{overflow-x:auto;margin-top:28px;padding-bottom:12px;overscroll-behavior-x:contain}
+.track{display:grid;grid-template-rows:52px repeat(2,minmax(150px,auto));grid-auto-flow:column;grid-auto-columns:136px;width:max-content}
+.day{display:grid;grid-row:1/-1;grid-template-rows:subgrid}
+.track.one{grid-template-rows:52px minmax(170px,auto)}
+.agenda{display:none}
+.day>time{font-size:14px;color:var(--mute);padding-left:4px;line-height:1.25}
+.day>time b{display:block;color:var(--ink);font-size:18px}
+.day.now>time b{background:var(--ink);color:var(--bg);width:max-content;padding:1px 10px;border-radius:12px;margin-left:-4px}
+.stop{position:relative;padding:44px 12px 14px 4px}
+.stop::before{content:"";position:absolute;left:0;right:0;top:14px;height:12px;background:var(--c)}
+.stop.end::before{background:repeating-linear-gradient(90deg,var(--c) 0 10px,transparent 10px 22px);opacity:.35}
+.stn{position:relative;display:block;text-align:left;background:none!important;border-radius:4px;padding:0;min-height:0;width:100%;font-weight:600;font-size:14px;line-height:1.25;margin-bottom:12px;overflow-wrap:break-word}
+.stn span{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.stn:hover span{text-decoration:underline}
+.stn small{display:block;font-size:13px;font-weight:500}
+.dots{position:absolute;top:5px;left:4px;display:flex;gap:4px}
+.dots i{height:30px;width:30px;border-radius:15px;border:6px solid var(--ink);background:var(--bg)}
+.dots i.L{width:54px}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:8px}
+.key i{display:inline-block;height:16px;width:16px;border-radius:8px;border:4px solid var(--ink);vertical-align:-3px;margin-right:6px}.key i.L{width:30px}
+
+.two{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:48px}
+.rows{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.rows>li{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.rows .t{flex:1 1 240px}
+.lnk{background:none!important;padding:0;min-height:0;border-radius:4px;text-align:left;font-weight:600;line-height:1.3}.lnk:hover{text-decoration:underline}
+.sm{min-height:44px;padding:6px 14px;font-size:14px}
+.chan{border-top:12px solid var(--c);padding:14px 0 26px}
+.big{font-size:44px;line-height:1;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.figs{display:flex;flex-wrap:wrap;gap:14px 28px;margin-top:12px}.figs small{display:block;margin-top:4px}
+
+/* board */
+.board{display:grid;grid-template-columns:repeat(6,minmax(216px,1fr));gap:12px;overflow-x:auto;padding-bottom:14px;scroll-snap-type:x proximity;align-items:start}
+.col{background:var(--soft);border-radius:10px;padding:12px;min-height:240px;scroll-snap-align:start}
+.col.over{outline:3px solid var(--tech);outline-offset:-3px}
+.col h3{display:flex;justify-content:space-between;margin-bottom:10px}
+.card{background:var(--bg);border-radius:8px;margin-bottom:10px;overflow:hidden;border-top:6px solid var(--c)}
+.card[draggable]{cursor:grab}
+.card>div{padding:10px 12px}
+.card .lnk{font-size:15px}
+.card small{display:block;margin-top:6px;font-size:13px}
+.card .late{color:var(--ink);font-weight:600}.late::before{content:"";display:inline-block;width:9px;height:9px;background:var(--amber);border-radius:50%;margin-right:6px}
+.card .mv{width:100%;border-radius:0;font-size:14px;background:none;border-top:1px solid var(--line);text-align:left;padding:8px 12px}.card .mv:hover{background:var(--soft)}
+.find{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:10px;width:min(520px,100%)}
+
+/* calendar */
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:2px solid var(--ink)}
+.cal>b{padding:8px;font-size:14px;color:var(--mute);font-weight:600}
+.cell{border-top:1px solid var(--line);border-left:1px solid var(--line);min-height:112px;padding:6px}
+.cell:nth-child(7n+1){border-left:0}
+.cell.x{opacity:.45}.cell.over{background:var(--soft)}
+.cell>span{font-weight:600;font-size:14px;display:inline-block;padding:1px 7px;border-radius:10px}.cell.now>span{background:var(--ink);color:var(--bg)}
+.ev{display:block;width:100%;min-height:0;text-align:left;border-radius:5px;padding:4px 7px;margin-top:4px;font-size:13px;line-height:1.25;background:var(--c);color:var(--on);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev:hover{background:var(--c);opacity:.85}.ev.done{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--c)}
+
+.prog{height:30px;background:var(--soft);border-radius:15px;position:relative;margin:10px 0 6px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--c);border-radius:15px;min-width:30px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;align-items:end}
+.wide{grid-column:1/-1}
+table{width:100%;border-collapse:collapse}th{text-align:left;font-size:14px;color:var(--mute);font-weight:600;border-bottom:2px solid var(--ink);padding:8px 8px 8px 0}
+td{border-bottom:1px solid var(--line);padding:8px 8px 8px 0}td input{width:104px}td .sm{white-space:nowrap}
+.barrow{display:grid;grid-template-columns:130px minmax(0,1fr) 90px;gap:12px;align-items:center;margin:8px 0;font-size:15px}.barrow i{display:block;height:22px;background:var(--c,var(--tech));border-radius:11px;min-width:4px}
+.chk{display:flex;gap:12px;font-weight:500;font-size:16px;align-items:flex-start;cursor:pointer}.chk input{width:24px;min-height:24px;height:24px;flex:none;accent-color:var(--tech);margin:0}
+.exp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:36px}
+.exp>div{border-top:2px solid var(--ink);padding-top:14px;display:grid;gap:10px;align-content:start}
+.empty{padding:26px 0;color:var(--mute)}
+
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(680px,100vw);max-width:none;height:100dvh;max-height:none;margin:0 0 0 auto;border-top:14px solid var(--c,var(--ink))}
+dialog::backdrop{background:#0008}
+dialog form{padding:22px max(18px,3vw) 40px;display:grid;gap:18px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.acts a{padding:10px 4px;font-weight:600}
+.script{border-top:2px solid var(--ink);padding-top:14px;overflow-wrap:anywhere}
+.script h4{margin:22px 0 6px;font-size:18px;line-height:1.2}.script p{margin:0 0 10px;max-width:66ch}.script ul{margin:0 0 10px;padding-left:20px}
+#toast{position:fixed;left:50%;bottom:22px;translate:-50%;background:var(--ink);color:var(--bg);border-radius:26px;padding:6px 8px 6px 20px;display:flex;gap:12px;align-items:center;z-index:9;max-width:calc(100vw - 24px);width:max-content;min-height:52px;margin:0;border:0;inset-inline-end:auto;top:auto}
+#toast:not(:popover-open){display:none}
+#toast button{background:var(--bg);color:var(--ink);padding:6px 16px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr);gap:0}.two>*+*{margin-top:44px}.board{grid-template-columns:repeat(6,min(78vw,280px))}}
+@media(max-width:600px){.agenda{display:block;margin-top:24px}.ev{pointer-events:none}.hint{display:none}header .wrap{padding-block:12px 0}nav{order:3;width:100%}nav a{padding-inline:9px;font-size:15px}#sync{margin-left:0;width:100%}.cell{min-height:74px;padding:3px}.cell>span{padding:1px 5px}.ev{font-size:0;padding:0;height:12px;border-radius:6px}.cal>b{padding:6px 3px;font-size:13px}.find{grid-template-columns:minmax(0,1fr) 124px}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:4px 0;display:flex;gap:12px;align-items:center}.stack td[data-l]::before{content:attr(data-l);width:100px;color:var(--mute);font-size:14px;flex:none}.barrow{grid-template-columns:96px minmax(0,1fr) 76px}}
+@media(prefers-reduced-motion:no-preference){dialog[open]{animation:in .18s ease-out}@keyframes in{from{transform:translateX(30px);opacity:0}}}
+</style></head><body>
+<header><div class="wrap"><b>Channel HQ</b>
+<nav aria-label="Views"><a href="#today">Today</a><a href="#board">Board</a><a href="#calendar">Calendar</a><a href="#numbers">Numbers</a><a href="#business">Business</a></nav>
+<button class="go" id="new">New video</button></div></header>
+<div class="wrap">
+<div class="bar"><div class="seg" role="group" aria-label="Channel" id="seg"></div><small id="sync" role="status">Connecting to Notion</small></div>
+<main id="main"><h1>Reading your pipelines</h1><p class="lead">Both channels load from Notion. If Claude asks whether this page may use Notion or vidIQ, choose Allow.</p></main>
+</div>
+<dialog id="dlg" aria-label="Video"></dialog>
+<div id="toast" popover="manual" role="status"></div>
+<script>
+{
+/* ---------- settings: Notion sources behind each channel ---------- */
+const CH={
+ tech:{name:'Average Techy',ds:'eb4e574d-1839-4b86-9f7c-4ea2a0a252c0',stype:'status',cat:'Lane',cats:['Tech','Family / Dad','Hybrid','Other'],stats:true,db:'https://app.notion.com/p/7759da60eb25451789217d495f5669df',handle:'@youraveragetechy'},
+ car:{name:'Car Deal Decoded',ds:'42f4efe0-cfa3-81b3-b946-000ba5a32c3e',stype:'select',cat:'Topic',cats:['Financing','Car Buying','F&I Products','Rates & Market'],stats:false,db:'https://app.notion.com/p/42f4efe0cfa38185b33ad5042243b50c'}};
+const SCORE='41b4efe0-cfa3-81df-84c0-000bfabb4ef2',GOALS='1a7e4c66-e868-482a-a761-8a6e36090a78',EXPS='41b4efe0-cfa3-8145-b68a-000bb8fc602d';
+const HQ='40d4efe0cfa38181a123c1f42973047e',PLAY='41b4efe0cfa381c3a6d1e00a58df13dd';
+const ST=[['💡 Idea','Idea'],['📝 Scripting','Scripting'],['🎥 Filming','Filming'],['✂️ Editing','Editing'],['📅 Scheduled','Scheduled'],['✅ Published','Published']];
+const PUB=ST[5][0],SCHED=ST[4][0];
+const N='Notion',Q='notion-query-data-sources',U='notion-update-page',F='notion-fetch',C='notion-create-pages';
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s),main=$('#main'),dlg=$('#dlg');
+const E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const plain=s=>String(s??'').replace(/\[([^\]]*[^\\\]])\]\((?:https?:)[^)]*\)/g,'$1').replace(/<\/?(b|i|code|u|s|span|br)\b[^>]*>/g,'').replace(/\\([\\$*[\]~`|<>^_{}#])/g,'$1');
+const mark=s=>s.replace(/[\\$*[\]~`|<>^]/g,'\\$&'); // plain text back to Notion's escaped form
+const https=u=>/^https:\/\//.test(u||'')?u:'';
+const day0=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
+const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const fmt=(d,o)=>d.toLocaleDateString('en-US',o);
+const D=d=>fmt(d,{weekday:'short',month:'short',day:'numeric'});
+const T=d=>d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+const parseD=s=>!s?null:s.length<11?new Date(+s.slice(0,4),s.slice(5,7)-1,+s.slice(8,10)):new Date(s.replace(' ','T'));
+const gap=d=>Math.round((day0(d)-day0(new Date()))/864e5);
+const rel=d=>{const g=gap(d);return g==0?'today':g==1?'tomorrow':g==-1?'yesterday':g<0?-g+' days ago':g<7?fmt(d,{weekday:'long'}):D(d)};
+const when=v=>v.date?D(v.date)+(v.time?', '+T(v.date):''):'No date';
+const num=n=>Number(n).toLocaleString('en-US');
+const n2=(n,w)=>n+' '+w+(n==1?'':'s');
+const opt=(list,cur,blank)=>(blank!=null?`<option value="">${blank}</option>`:'')+list.map(o=>{const[v,l]=Array.isArray(o)?o:[o,o];return`<option value="${E(v)}"${v===cur?' selected':''}>${E(l)}</option>`}).join('');
+const store=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch{return null}};
+
+/* ---------- state ---------- */
+const S={ch:store('hq-ch')||'all',view:'today',data:{},err:{},month:0,q:'',f:'',more:12,open:null,stamp:0};
+let drafts={},over={},mcp=null;
+const val=(id,d)=>E(drafts[id]??d??'');
+const chans=()=>S.ch=='all'?['tech','car']:[S.ch];
+const norm=(r,ch)=>{const d=r['date:Publish Date:start'];return{id:r.url,ch,title:plain(r.Title)||'Untitled',status:r.Status||ST[0][0],fmt:r.Format||'',date:parseD(d),time:!!d&&d.length>10,prio:r.Priority||'',cat:r[CH[ch].cat]||'',hook:plain(r.Hook),desc:plain(r.Description),notes:plain(r.Notes),link:r['Video Link']||'',thumb:r['Thumbnail Done']=='__YES__',views:r['Views (7 days)'],subs:r['Subs Gained']}};
+function vids(all){
+ const out=new Map();
+ for(const ch of all?['tech','car']:chans())for(const p of['live','pub'])for(const r of S.data[ch+p]||[]){const v=norm(r,ch);out.set(v.id,Object.assign(v,over[v.id]))}
+ for(const id in over)if(over[id].isNew&&!out.has(id)&&(all||chans().includes(over[id].ch)))out.set(id,{...over[id]});
+ return[...out.values()];
+}
+const byId=id=>vids(true).find(v=>v.id===id);
+const byDate=(a,b)=>(a.date||8e15)-(b.date||8e15);
+const ready=()=>chans().every(c=>S.data[c+'live']);
+
+/* ---------- Notion writes ---------- */
+function props(v,p){
+ const o={};
+ for(const k in p){const x=p[k];
+  if(k=='status')o.Status=x;if(k=='title')o.Title=mark(x);if(k=='fmt')o.Format=x||null;if(k=='prio')o.Priority=x||null;
+  if(k=='cat')o[CH[v.ch].cat]=x||null;if(k=='hook')o.Hook=x?mark(x):null;if(k=='desc')o.Description=x?mark(x):null;if(k=='link')o['Video Link']=x||null;
+  if(k=='thumb')o['Thumbnail Done']=x?'__YES__':'__NO__';if(k=='views')o['Views (7 days)']=x;if(k=='subs')o['Subs Gained']=x;
+  if(k=='date'){if(!x)o['date:Publish Date:start']=null;else{const t=p.time??v.time;o['date:Publish Date:start']=t?x.toISOString():key(x);o['date:Publish Date:is_datetime']=t?1:0}}}
+ return o;
+}
+const why=e=>({needs_reauth:'Reconnect Notion in Claude settings, under Connectors.',server_not_connected:'Notion isn’t connected. Check Claude settings, under Connectors.',approval_required:'That change needs your approval in Claude.',not_in_manifest:'This page isn’t allowed to use that connector.',blocked_by_policy:'That Notion action is unavailable to this page.'}[e?.code]||e?.message||'Something went wrong.');
+const act=(tool,input)=>mcp?mcp.callTool(N,tool,input):Promise.reject({message:'Notion isn’t available in this view.'});
+const fresh=()=>mcp?.invalidate(N,Q).catch(()=>{});
+async function save(v,patch,msg,undoable=true){
+ if('date'in patch&&patch.date&&!('time'in patch))patch.time=v.time;
+ const old={};for(const k in patch)old[k]=v[k];
+ const before=over[v.id];over[v.id]={...before,...patch};draw();
+ try{await act(U,{page_id:v.id,command:'update_properties',properties:props(v,patch)});
+  toast(msg||'Saved to Notion',undoable&&(()=>save({...v,...patch},old,'Change undone',false)));fresh();
+  const mine=over[v.id];setTimeout(()=>{if(over[v.id]===mine&&!mine.isNew){delete over[v.id];draw()}},45e3);return true;
+ }catch(e){if(before)over[v.id]=before;else delete over[v.id];draw();toast('Not saved. '+why(e));fresh();return false}
+}
+let tt;function toast(m,undo){const t=$('#toast');t.textContent='';t.append(m);const b=document.createElement('button');b.textContent=undo?'Undo':'OK';b.onclick=()=>{t.hidePopover();undo&&undo()};t.append(b);try{t.hidePopover()}catch{}t.showPopover();clearTimeout(tt);tt=setTimeout(()=>{try{t.hidePopover()}catch{}},7e3)}
+
+/* ---------- today ---------- */
+function openDay(v){ // next day with no upload on that channel, 6 PM unless the video had a time
+ const taken=new Set(vids(true).filter(x=>x.ch==v.ch&&x.date&&x.id!=v.id).map(x=>key(x.date)));let d=add(new Date(),1);while(taken.has(key(d)))d=add(d,1);
+ const h=v.time?v.date:null;return new Date(d.getFullYear(),d.getMonth(),d.getDate(),h?h.getHours()||18:18,h&&h.getHours()?h.getMinutes():0)}
+function needs(list){
+ const out=[];const now=new Date();
+ const push=(v,why,btns='')=>out.push(`<li class="${v.ch}"><span class="dot"></span><div class="t"><button class="lnk" data-open="${E(v.id)}">${E(v.title)}</button><br><small>${why}</small></div>${btns}</li>`);
+ const past=v=>v.time?v.date<now:gap(v.date)<0;
+ for(const v of list.filter(v=>v.date&&v.status!=PUB).sort(byDate)){
+  if(past(v)){if(v.status==SCHED)push(v,'Was due '+rel(v.date)+'. Is it live?',`<button class="sm" data-pub="${E(v.id)}">Mark published</button>`);
+   else push(v,`Missed ${D(v.date)}, still ${v.status==ST[0][0]?'an idea':'in '+v.status.replace(/^\S+ /,'').toLowerCase()}`,`<button class="sm" data-next="${E(v.id)}">Move to ${D(openDay(v))}</button><button class="sm" data-clear="${E(v.id)}">Clear date</button>`)}
+  else if(gap(v.date)<=3&&v.fmt=='Long-form'&&!v.thumb)push(v,'Goes out '+rel(v.date)+' without a thumbnail',`<button class="sm" data-thumb="${E(v.id)}">Thumbnail is done</button>`);
+ }
+ for(const v of list.filter(v=>v.status==SCHED&&!v.date))push(v,'Marked scheduled but has no date');
+ const gen=(ch,t,s,b)=>out.push(`<li class="${ch}"><span class="dot"></span><div class="t"><b>${t}</b><br><small>${s}</small></div>${b}</li>`);
+ for(const ch of chans()){const m=list.filter(v=>v.ch==ch);
+  if(!m.some(v=>v.fmt=='Long-form'&&v.date&&v.date>now&&v.status!=PUB))gen(ch,'No long-form on the schedule',CH[ch].name+' has nothing longer than a Short coming up',`<button class="sm" data-goto="board" data-fmt="Long-form">Pick one</button>`);
+  if(CH[ch].stats&&S.data[ch+'pub']){const k=m.filter(v=>v.status==PUB&&v.date&&gap(v.date)<=-7&&v.views==null).length;if(k)gen(ch,n2(k,'video')+' with no 7-day views logged','Until these are in, you can’t see which lane is working',`<button class="sm" data-goto="numbers">Log views</button>`)}}
+ return out;
+}
+function map(list){
+ const cs=chans(),t0=add(new Date(),-1),up=list.filter(v=>v.date&&(v.status==SCHED||v.status==PUB||v.date>=day0(new Date())));
+ const last={};for(const c of cs)last[c]=Math.max(0,...up.filter(v=>v.ch==c).map(v=>+day0(v.date)));
+ let h='';for(let i=0;i<22;i++){const d=add(t0,i),k=key(d);
+  h+=`<div class="day${gap(d)==0?' now':''}"><time datetime="${k}">${fmt(d,{weekday:'short'})}<b>${fmt(d,i==0||d.getDate()==1||gap(d)==0?{month:'short',day:'numeric'}:{day:'numeric'})}</b></time>`+cs.map(c=>{
+   const it=up.filter(v=>v.ch==c&&key(v.date)==k).sort((a,b)=>(b.fmt=='Long-form')-(a.fmt=='Long-form'));
+   return`<div class="stop ${c}${+d>last[c]?' end':''}"><div class="dots">${it.map(v=>`<i${v.fmt=='Long-form'?' class="L"':''}></i>`).join('')}</div>${it.map(v=>`<button class="stn" data-open="${E(v.id)}"><span>${E(v.title)}</span><small>${v.status==PUB?'Published':v.time?T(v.date):'Any time'}${v.status!=PUB&&v.status!=SCHED?', '+E(v.status.replace(/^\S+ /,'').toLowerCase()):''}</small></button>`).join('')}</div>`}).join('')+'</div>'}
+ return`<div class="map" tabindex="0" aria-label="Uploads over the next three weeks"><div class="track${cs.length<2?' one':''}">${h}</div></div><div class="key"><small><i class="L"></i>Long-form</small><small><i></i>Short</small><small>Dashed: nothing lined up yet</small></div>`;
+}
+function today(){
+ const L=vids(),now=new Date(),up=L.filter(v=>v.date&&v.status==SCHED&&(v.time?v.date>now:gap(v.date)>=0)).sort((a,b)=>a.date-b.date||(b.fmt=='Long-form')-(a.fmt=='Long-form'));
+ const nx=up[0],same=nx?up.filter(v=>+v.date==+nx.date):[],nd=needs(L);
+ const names=[...new Set(same.map(v=>CH[v.ch].name))];
+ return`<h1>${nx?(same.length>1?`${same.length} uploads go out ${rel(nx.date)}`:`Next upload is ${rel(nx.date)}`)+(nx.time?' at '+T(nx.date).replace(':00',''):''):'Nothing is scheduled'}</h1>
+ <p class="lead">${nx?`On ${names.join(' and ')}. ${n2(up.length,'video')} scheduled in total, the last on ${D(up.at(-1).date)}.`:'Pick something from the board and give it a date.'}</p>
+ ${map(L)}
+ <section class="two"><div><div class="head"><h2>${nd.length?n2(nd.length,'thing')+' need'+(nd.length==1?'s':'')+' you':'All clear'}</h2></div>${nd.length?`<ul class="rows">${nd.join('')}</ul>`:'<p class="empty">No missed dates, missing thumbnails or gaps right now.</p>'}</div>
+ <div>${chans().map(c=>{const m=L.filter(v=>v.ch==c),u=up.filter(v=>v.ch==c),w=m.filter(v=>v.status!=PUB&&v.status!=SCHED&&v.status!=ST[0][0]),yt=c=='tech'&&S.data.yt;
+  return`<div class="chan ${c}"><h3>${CH[c].name}</h3><div class="figs"><div><div class="big">${u.length}</div><small>scheduled</small></div><div><div class="big">${w.length}</div><small>in progress</small></div><div><div class="big">${m.filter(v=>v.status==ST[0][0]).length}</div><small>ideas</small></div>${yt?`<div><div class="big">${num(yt.subscriberCount)}</div><small>subscribers</small></div>`:''}</div></div>`}).join('')}</div></section>`;
+}
+
+/* ---------- board ---------- */
+function board(){
+ const q=S.q.toLowerCase(),L=vids().filter(v=>(!q||(v.title+v.hook+v.desc+v.cat).toLowerCase().includes(q))&&(!S.f||v.fmt==S.f)),pr={High:0,Medium:1,Low:2};
+ return`<div class="head"><h1>Pipeline</h1><div class="find"><input id="q" type="search" placeholder="Search videos" aria-label="Search videos" value="${E(S.q)}"><select id="ff" aria-label="Format">${opt(['Long-form','Short'],S.f,'All formats')}</select></div></div>
+ <div class="board">${ST.map(([s,l],i)=>{let c=L.filter(v=>v.status==s);const n=c.length;c.sort(s==PUB?(a,b)=>(b.date||0)-(a.date||0):(a,b)=>byDate(a,b)||(pr[a.prio]??3)-(pr[b.prio]??3));if(s==PUB)c=c.slice(0,8);
+  return`<div class="col" data-st="${s}"><h3>${l}<span class="m">${n}</span></h3>${c.map(v=>{const late=v.date&&v.status!=PUB&&(v.time?v.date<new Date():gap(v.date)<0);
+   return`<article class="card ${v.ch}" draggable="true" data-id="${E(v.id)}"><div><button class="lnk" data-open="${E(v.id)}">${E(v.title)}</button><small>${[v.fmt,v.prio&&v.prio+' priority',v.cat].filter(Boolean).map(E).join(', ')}</small>${v.date?`<small${late?' class="late"':''}>${late?'Missed ':''}${E(when(v))}</small>`:''}</div>${i<5?`<button class="mv" data-mv="${E(v.id)}" data-to="${ST[i+1][0]}">Move to ${ST[i+1][1].toLowerCase()}</button>`:''}</article>`}).join('')||'<small>Nothing here</small>'}${s==PUB&&n>8?`<small>Latest 8 of ${n}</small>`:''}</div>`}).join('')}</div>`;
+}
+
+/* ---------- calendar ---------- */
+function calendar(){
+ const n=new Date(),m=new Date(n.getFullYear(),n.getMonth()+S.month,1),s=add(m,-m.getDay()),L=vids().filter(v=>v.date).sort(byDate),weeks=Math.ceil((m.getDay()+new Date(m.getFullYear(),m.getMonth()+1,0).getDate())/7);
+ let h='';for(let i=0;i<weeks*7;i++){const d=add(s,i),k=key(d);h+=`<div class="cell${d.getMonth()!=m.getMonth()?' x':''}${gap(d)==0?' now':''}" data-day="${k}"><span>${d.getDate()}</span>${L.filter(v=>key(v.date)==k).map(v=>`<button class="ev ${v.ch}${v.status==PUB?' done':''}" draggable="true" data-id="${E(v.id)}" data-open="${E(v.id)}" title="${E(v.title)}" aria-label="${E(v.title)}">${E(v.title)}</button>`).join('')}</div>`}
+ return`<div class="head"><h1>${fmt(m,{month:'long',year:'numeric'})}</h1><div class="acts"><button data-month="-1">Previous</button><button data-month="0">This month</button><button data-month="1">Next</button></div></div>
+ <div class="cal">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<b>${d}</b>`).join('')}${h}</div><ul class="rows agenda">${L.filter(v=>v.date.getMonth()==m.getMonth()&&v.date.getFullYear()==m.getFullYear()).map(v=>`<li class="${v.ch}"><span class="dot"></span><div class="t"><button class="lnk" data-open="${E(v.id)}">${E(v.title)}</button><br><small>${E(when(v))}${v.status==PUB?', published':''}</small></div></li>`).join('')}</ul><p class="m hint" style="margin-top:12px">Drag a video to another day to reschedule it in Notion. Outlined videos are already published. A video uploaded to YouTube also needs its time changed in Studio.</p>`;
+}
+
+/* ---------- numbers ---------- */
+const weekStart=()=>{const n=new Date(),b=(n.getDay()+6)%7;return add(n,-b-(n.getDay()==0?0:7))};
+function numbers(){
+ if(S.ch=='car')return`<h1>No numbers for Car Deal Decoded yet</h1><p class="lead">It isn’t connected to vidIQ, and its Notion pipeline has no views or subscriber fields. Connect the channel in vidIQ and ask Claude to add those fields, and this page can track it too.</p>`;
+ const yt=S.data.yt,sc=(S.data.score||[]).map(r=>({w:parseD(r['date:Week of:start']),t:plain(r.Week),v:r.Views,n:r['New subs'],k:plain(r['What worked'])})).sort((a,b)=>(b.w||0)-(a.w||0));
+ const ws=weekStart(),posted=f=>vids(true).filter(v=>v.ch=='tech'&&v.status==PUB&&v.fmt==f&&v.date&&v.date>=ws&&v.date<add(ws,7)).length;
+ const P=vids(true).filter(v=>v.ch=='tech'&&v.status==PUB&&v.date&&gap(v.date)<=-7).sort((a,b)=>b.date-a.date),logged=P.filter(v=>v.views!=null);
+ const lanes=CH.tech.cats.map(c=>{const x=logged.filter(v=>v.cat==c);return{c,n:x.length,a:x.reduce((s,v)=>s+v.views,0)/x.length}}).filter(x=>x.n).sort((a,b)=>b.a-a.a);
+ const goal=yt&&yt.subscriberCount>=500?1000:500,mx=Math.max(1,...sc.map(r=>r.v?r.n/r.v*1e3:0));
+ const f=(id,l,t='number',d='')=>`<label>${l}<input id="${id}" type="${t}"${t=='number'?' min="0" step="any" inputmode="decimal"':''} value="${val(id,d)}"></label>`;
+ return`<h1>${yt?`Average Techy: ${num(yt.subscriberCount)} subscribers, ${num(Math.max(0,goal-yt.subscriberCount))} to go`:'Average Techy numbers'}</h1>
+ ${yt?`<div class="tech"><div class="prog"><i style="width:${Math.min(100,yt.subscriberCount/goal*100)}%"></i></div><p class="lead">${goal} subscribers is the ${goal==500?'first Partner Program bar, for fan funding':'ad revenue bar'}. Watch hours or Shorts views count too. The channel has ${num(yt.viewCount)} views across ${num(yt.videoCount)} videos, or ${(yt.subscriberCount/yt.viewCount*1e3).toFixed(1)} subscribers per 1,000 views.</p></div>`:`<p class="lead">${E(S.err.yt?'Live subscriber count is unavailable: '+S.err.yt:'Checking vidIQ for the live subscriber count.')}</p>`}
+ <section><div class="head"><h2>Weekly scorecard</h2><small>Saves to your Weekly Scorecard in Notion</small></div>
+ <form id="score" class="grid">${f('s-week','Week starting','date',key(ws))}${f('s-views','Views')}${f('s-new','New subscribers')}${f('s-total','Total subscribers','number',yt?.subscriberCount)}${f('s-hours','Watch hours')}${f('s-shorts','Shorts posted','number',posted('Short'))}${f('s-long','Long-forms posted','number',posted('Long-form'))}<label class="wide">What worked<input id="s-worked" value="${val('s-worked')}"></label><button class="go">Save this week</button></form>
+ <div class="tech" style="margin-top:22px">${sc.length?sc.slice(0,12).map(r=>{const x=r.v?r.n/r.v*1e3:0;return`<div class="barrow"><span>${E(r.t)}</span><i style="width:${x/mx*100}%"></i><b>${x.toFixed(1)}</b></div>${r.k?`<small>${E(r.k)}</small>`:''}`}).join('')+'<small>Subscribers per 1,000 views</small>':'<small>No weeks logged yet. The first one starts your subscribers per 1,000 views chart.</small>'}</div></section>
+ <section><div class="head"><h2>Views after 7 days</h2><small>${logged.length} of ${P.length} logged</small></div>
+ ${lanes.length?`<div class="tech" style="margin-bottom:20px">${lanes.map(l=>`<div class="barrow"><span>${E(l.c)}</span><i style="width:${l.a/Math.max(1,lanes[0].a)*100}%"></i><b>${num(Math.round(l.a))}</b></div>`).join('')}<small>Average views by lane, from logged videos</small></div>`:''}
+ <table class="stack"><thead><tr><th>Video</th><th>Views</th><th>Subs gained</th><th></th></tr></thead><tbody>${P.slice(0,S.more).map(v=>{const k=v.id.slice(-32);return`<tr><td><div><button class="lnk" data-open="${E(v.id)}">${E(v.title)}</button><br><small>${D(v.date)}${v.cat?', '+E(v.cat):''}</small></div></td><td data-l="Views"><input id="v-${k}" type="number" min="0" aria-label="Views" value="${val('v-'+k,v.views)}"></td><td data-l="Subs gained"><input id="g-${k}" type="number" min="0" aria-label="Subs gained" value="${val('g-'+k,v.subs)}"></td><td><button class="sm" data-log="${E(v.id)}">Save</button></td></tr>`}).join('')}</tbody></table>
+ ${P.length>S.more?`<p style="margin-top:14px"><button id="more">Show 20 more</button></p>`:''}</section>`;
+}
+
+/* ---------- business ---------- */
+const todos=k=>(S.data[k]||'').split('\n').map(l=>l.trim()).filter(l=>/^- \[[ x]\] /.test(l));
+function business(){
+ const g=(S.data.goals||[]).filter(r=>(r.Area||'').includes(HQ)),x=S.data.exps||[];
+ const list=(k,t,u)=>{const l=todos(k);return`<div><div class="head"><h2>${t}</h2><a class="m" href="https://app.notion.com/p/${u}">Open in Notion</a></div>${l.length?`<ul class="rows">${l.map((s,i)=>({s,i})).sort((a,b)=>(a.s[3]=='x')-(b.s[3]=='x')).map(({s,i})=>`<li><label class="chk"><input type="checkbox" id="td-${k}-${i}" data-todo="${k}" data-i="${i}"${s[3]=='x'?' checked':''}><span>${E(plain(s.slice(6)).replace(/\*\*/g,''))}</span></label></li>`).join('')}</ul>`:`<p class="empty">${E(S.err[k]||(S.data[k]!=null?'No checkboxes on this page.':'Loading'))}</p>`}</div>`};
+ return`<h1>The business side</h1><p class="lead">Goals, tests and to-dos from your Average Techy pages. There’s nothing like this in Notion for Car Deal Decoded yet.</p>
+ <section><div class="head"><h2>Goals</h2></div>${g.length?`<ul class="rows">${g.map(r=>{const d=parseD(r['date:Target date:start']);return`<li><div class="t"><b>${E(plain(r.Name))}</b><br><small>${d?(gap(d)<0&&r.Status!='Done'?'Was due ':'Due ')+D(d)+'. ':''}${r['Next step']?'Next: '+E(plain(r['Next step'])):''}</small></div><select id="go-${r.url.slice(-32)}" data-row="goals" data-url="${E(r.url)}" data-prop="Status" aria-label="Goal status" style="width:170px">${opt(['Not started','Working on it','Done'],r.Status)}</select></li>`}).join('')}</ul>`:`<p class="empty">${E(S.err.goals||(S.data.goals?'No goals linked to the channel.':'Loading'))}</p>`}</section>
+ <section><div class="head"><h2>Experiments</h2><small>One test at a time</small></div>${x.length?`<div class="exp">${x.map(r=>{const k=r.url.slice(-32);return`<div><h3>${E(plain(r.Experiment))}</h3><p>${E(plain(r["What I'm changing"]))}</p><div class="grid"><label>Status<select id="es-${k}" data-row="exps" data-url="${E(r.url)}" data-prop="Status">${opt(['Idea','Running','Done'],r.Status)}</select></label><label>Verdict<select id="ev-${k}" data-row="exps" data-url="${E(r.url)}" data-prop="Verdict">${opt(['Keep','Drop','Retest'],r.Verdict,'Not yet')}</select></label></div><label>What happened<textarea id="er-${k}">${val('er-'+k,plain(r.Result))}</textarea></label><div><button class="sm" data-res="${E(r.url)}">Save result</button></div></div>`}).join('')}</div>`:`<p class="empty">${E(S.err.exps||(S.data.exps?'No experiments yet.':'Loading'))}</p>`}</section>
+ <section class="two">${list('play','Growth playbook',PLAY)}${list('hq','Channel admin',HQ)}</section>
+ <section><div class="head"><h2>Jump to</h2></div><div class="acts" style="gap:6px 24px">${[['YouTube Studio','https://studio.youtube.com'],['Your channel page','https://www.youtube.com/'+CH.tech.handle],['Average Techy pipeline',CH.tech.db],['Car Deal Decoded pipeline',CH.car.db],['Instagram','https://www.instagram.com'],['TikTok Studio','https://www.tiktok.com/tiktokstudio']].map(([l,u])=>`<a href="${u}">${l}</a>`).join('')}</div></section>`;
+}
+
+/* ---------- drawing ---------- */
+const V={today,board,calendar,numbers,business};let late=false;
+function draw(force){
+ $('#seg').innerHTML=[['all','Both channels'],['tech',CH.tech.name],['car',CH.car.name]].map(([k,l])=>`<button data-ch="${k}" class="${k}" aria-pressed="${S.ch==k}">${k!='all'?'<span class="dot"></span>':''}${l}</button>`).join('');
+ for(const a of document.querySelectorAll('nav a'))a.hash=='#'+S.view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
+ const ae=document.activeElement;if(!force&&main.contains(ae)&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)&&ae.type!='checkbox'&&ae.id!='q'){late=true;return}
+ late=false;
+ const e=chans().map(c=>S.err[c+'live']).find(Boolean),note=e?`<div class="note" role="alert"><span>${E(e)}</span><button id="retry">Try again</button></div>`:'';
+ if(!ready()){if(note)main.innerHTML=note+'<h1>Your pipelines didn’t load</h1><p class="lead">Nothing in Notion has changed.</p>';return}
+ const sx=['.map','.board'].map(s=>$(s)?.scrollLeft||0),fq=ae?.id=='q'&&ae.selectionStart,fid=main.contains(ae)&&ae.id;
+ main.innerHTML=note+V[S.view]();
+ ['.map','.board'].forEach((s,i)=>{const el=$(s);if(el)el.scrollLeft=sx[i]});
+ if(fid=='q'){$('#q').focus();$('#q').setSelectionRange(fq,fq)}else if(fid)document.getElementById(fid)?.focus();
+ $('#sync').textContent=S.stamp?'Synced with Notion at '+T(new Date(S.stamp)):'';
+}
+main.addEventListener('focusout',()=>setTimeout(()=>late&&draw(),150));
+const route=()=>{S.view=V[location.hash.slice(1)]?location.hash.slice(1):'today';draw(true)};
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+
+/* ---------- video panel ---------- */
+function script(t){ // Notion text to safe, simple HTML
+ const m=/<content>([\s\S]*?)<\/content>/.exec(t),raw=(m?m[1]:'').replace(/<(page|database|pdf|image|file|video|audio)\b[^>]*?(\/>|>[\s\S]*?<\/\1>)/g,'').replace(/<[^>\n]+>/g,'');
+ let h='',txt=[];for(const l0 of raw.split('\n')){const l=plain(l0.trim()).replace(/\*\*/g,'');if(!l)continue;txt.push(l.replace(/^#+ /,''));const s=E(l);h+=/^#+ /.test(l)?`<h4>${s.replace(/^#+ /,'')}</h4>`:/^---+$/.test(l)?'':/^- \[[ x]\] /.test(l)?`<p>${l[3]=='x'?'Done: ':'To do: '}${s.slice(6)}</p>`:/^- /.test(l)?`<ul><li>${s.slice(2)}</li></ul>`:`<p>${s}</p>`}
+ return{h,txt:txt.join('\n\n')}
+}
+function open(id,vals){
+ const v=id?byId(id):null;if(id&&!v)return;S.open=id||'new';
+ const ch=v?.ch||vals?.['d-ch']||(S.ch=='car'?'car':'tech'),c=CH[ch];dlg.className=ch;
+ dlg.innerHTML=`<form id="vf"><div class="acts"><small><span class="dot"></span> ${v?E(c.name):'New video'}</small><button type="button" class="sm" id="x" style="margin-left:auto">Close</button></div>
+ ${v?`<h2>${E(v.title)}</h2>`:`<label>Channel<select id="d-ch">${opt([['tech',CH.tech.name],['car',CH.car.name]],ch)}</select></label>`}
+ <label>Title<input id="d-title" required value="${E(v?.title)}"></label>
+ <div class="grid"><label>Stage<select id="d-status">${opt(ST,v?.status||ST[0][0])}</select></label><label>Format<select id="d-fmt">${opt(['Long-form','Short'].concat(v?.fmt&&!/^(Long-form|Short)$/.test(v.fmt)?[v.fmt]:[]),v?v.fmt:'Short',v?'Not set':null)}</select></label>
+ <label>Publish date<input id="d-date" type="date" value="${v?.date?key(v.date):''}"></label><label>Time<input id="d-time" type="time" value="${v?.date?(v.time?String(v.date.getHours()).padStart(2,'0')+':'+String(v.date.getMinutes()).padStart(2,'0'):''):'18:00'}"></label>
+ <label>Priority<select id="d-prio">${opt(['High','Medium','Low'],v?.prio,'Not set')}</select></label><label>${c.cat}<select id="d-cat">${opt(c.cats,v?.cat,'Not set')}</select></label></div>
+ <label>Hook<textarea id="d-hook">${E(v?.hook)}</textarea></label>
+ ${v?`<label>Video link<input id="d-link" type="url" value="${E(v.link)}"></label><label class="chk"><input type="checkbox" id="d-thumb"${v.thumb?' checked':''}>Thumbnail is done</label>`:`<label>What it’s about<textarea id="d-desc"></textarea></label>`}
+ <div class="acts"><button class="go">${v?'Save to Notion':'Add to Notion'}</button>${v?`<a href="${E(https(v.id))}">Open in Notion</a>${https(v.link)?`<a href="${E(v.link)}">Watch</a>`:''}`:''}</div>
+ ${v?`<div class="script">${v.desc?`<p>${E(v.desc)}</p>`:''}${v.notes?`<p class="m">${E(v.notes)}</p>`:''}<div class="head"><h3>Script and notes</h3><button type="button" class="sm" id="cp" hidden>Copy</button></div><div id="body"><p class="m">Loading from Notion</p></div></div>`:''}</form>`;
+ if(vals)for(const k in vals){const el=document.getElementById(k);if(el)el.type=='checkbox'?el.checked=vals[k]:el.value=vals[k]}
+ if(!dlg.open)dlg.showModal();dlg.scrollTop=0;
+ if(v)act(F,{id:v.id}).then(r=>{const s=script(pay(r)?.text||'');if(S.open!=id)return;$('#body').innerHTML=s.h||'<p class="m">This page is empty in Notion.</p>';if(s.txt){$('#cp').hidden=false;$('#cp').onclick=()=>navigator.clipboard.writeText(s.txt).then(()=>toast('Copied'),()=>toast('Copy was blocked. Select the text instead.'))}}).catch(e=>{if(S.open==id)$('#body').innerHTML=`<p class="m">${E(why(e))}</p>`});
+}
+const fields=()=>Object.fromEntries([...dlg.querySelectorAll('[id^=d-]')].map(e=>[e.id,e.type=='checkbox'?e.checked:e.value]));
+dlg.addEventListener('close',()=>{S.open=null});
+dlg.addEventListener('click',e=>{if(e.target==dlg||e.target.id=='x')dlg.close()});
+dlg.addEventListener('change',e=>{if(e.target.id=='d-ch')open(null,{...fields(),'d-cat':''})});
+dlg.addEventListener('submit',async e=>{e.preventDefault();
+ const f=fields(),[y,m,d]=(f['d-date']||'').split('-').map(Number),[hh,mm]=(f['d-time']||'').split(':').map(Number),time=!!f['d-time'];
+ const n={title:f['d-title'].trim(),status:f['d-status'],fmt:f['d-fmt'],prio:f['d-prio'],cat:f['d-cat'],hook:f['d-hook'].trim(),date:y?new Date(y,m-1,d,time?hh:0,time?mm:0):null,time:!!y&&time};
+ if(!n.title)return;
+ if(S.open!='new'){const v=byId(S.open);n.link=f['d-link'].trim();n.thumb=f['d-thumb'];const p={};for(const k in n)if(k!='time'&&(k=='date'?+(n.date||0)!=+(v.date||0)||n.time!=v.time:n[k]!==v[k]))p[k]=n[k];if('date'in p)p.time=n.time;
+  if(!Object.keys(p).length){dlg.close();return}
+  const keep=f,id=S.open;dlg.close();if(!await save(v,p))open(id,keep);return}
+ const ch=f['d-ch'],b=dlg.querySelector('.go');b.disabled=true;b.textContent='Adding';n.desc=f['d-desc'].trim();
+ const pr=props({ch},n);for(const k in pr)if(pr[k]==null)delete pr[k];
+ try{const r=pay(await act(C,{parent:{type:'data_source_id',data_source_id:CH[ch].ds},pages:[{properties:pr}]}));const u=r?.pages?.[0]?.url;
+  if(u){const id=u.split('?')[0];over[id]={...n,id,ch,isNew:true,link:'',thumb:false,notes:'',views:null,subs:null};setTimeout(()=>{delete over[id];draw()},6e4)}
+  dlg.close();toast('Added to '+CH[ch].name);draw();fresh()}
+ catch(x){b.disabled=false;b.textContent='Add to Notion';toast('Not added. '+why(x))}
+});
+
+/* ---------- clicks, drags, typing ---------- */
+$('#new').onclick=()=>open(null);
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset,v=k=>byId(d[k]);
+ if(d.ch){S.ch=d.ch;store('hq-ch',d.ch);draw(true)}
+ else if(d.open)open(d.open);
+ else if(d.pub)save(v('pub'),{status:PUB},'Marked published');
+ else if(d.mv)save(v('mv'),{status:d.to},'Moved to '+d.to.replace(/^\S+ /,'').toLowerCase());
+ else if(d.next){const x=v('next'),t=openDay(x);save(x,{date:t,time:true},'Moved to '+D(t))}
+ else if(d.clear)save(v('clear'),{date:null,time:false},'Date cleared');
+ else if(d.thumb)save(v('thumb'),{thumb:true});
+ else if(d.goto){S.f=d.fmt||'';location.hash=d.goto}
+ else if(d.month!=null){S.month=d.month=='0'?0:S.month+ +d.month;draw(true)}
+ else if(d.log){const x=v('log'),k=d.log.slice(-32),g=i=>{const s=document.getElementById(i).value;return s===''?null:+s},p={},vw=g('v-'+k),sb=g('g-'+k);if(vw!==(x.views??null))p.views=vw;if(sb!==(x.subs??null))p.subs=sb;if(!Object.keys(p).length)return;b.focus();save(x,p,'Logged').then(ok=>{if(ok){delete drafts['v-'+k];delete drafts['g-'+k]}})}
+ else if(d.res){const k='er-'+d.res.slice(-32),t=document.getElementById(k).value;row('exps',d.res,'Result',t.trim()?mark(t.trim()):null).then(ok=>{if(ok)delete drafts[k]})}
+ else if(b.id=='more'){S.more+=20;draw(true)}
+ else if(b.id=='retry')retry();
+});
+async function row(k,url,prop,x){
+ const r=S.data[k].find(r=>r.url==url),old=r[prop];r[prop]=x;
+ try{await act(U,{page_id:url,command:'update_properties',properties:{[prop]:x}});toast('Saved to Notion');fresh();return true}
+ catch(e){r[prop]=old;draw(true);toast('Not saved. '+why(e));return false}
+}
+document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;
+ if(t.id=='ff'){S.f=t.value;draw(true)}
+ if(d.row)row(d.row,d.url,d.prop,t.value||null);
+ if(d.todo){const k=d.todo,l=todos(k)[d.i],n=(t.checked?'- [x] ':'- [ ] ')+l.slice(6),was=S.data[k];S.data[k]=was.replace(l,()=>n);draw();
+  try{await act(U,{page_id:k=='hq'?HQ:PLAY,command:'update_content',content_updates:[{old_str:l,new_str:n}]});toast('Saved to Notion');mcp.invalidate(N,F).catch(()=>{})}
+  catch(x){S.data[k]=was;draw(true);toast('Not saved. '+why(x))}}
+});
+main.addEventListener('input',e=>{const t=e.target;if(t.id=='q'){S.q=t.value;draw(true)}else if(/^(s-|v-|g-|er-)/.test(t.id))drafts[t.id]=t.value});
+main.addEventListener('submit',async e=>{e.preventDefault();const g=i=>document.getElementById(i).value,n=i=>g(i)===''?null:+g(i),w=parseD(g('s-week')),b=e.target.querySelector('button');if(!w||n('s-views')==null){toast('Add the week and its views first.');return}
+ const p={Week:'Week of '+fmt(w,{month:'short',day:'numeric'}),'date:Week of:start':key(w),'date:Week of:is_datetime':0,Views:n('s-views'),'New subs':n('s-new'),'Total subscribers':n('s-total'),'Watch hours':n('s-hours'),'Shorts posted':n('s-shorts'),'Long-forms posted':n('s-long'),'What worked':g('s-worked')?mark(g('s-worked')):null};
+ for(const k in p)if(p[k]==null)delete p[k];
+ if((S.data.score||[]).some(r=>(r['date:Week of:start']||'').slice(0,10)==key(w))){toast('That week is already in your scorecard. Edit it in Notion.');return}
+ b.disabled=true;try{await act(C,{parent:{type:'data_source_id',data_source_id:SCORE},pages:[{properties:p}]});for(const k in drafts)if(k.startsWith('s-'))delete drafts[k];S.data.score=[...(S.data.score||[]),p];draw(true);toast('Week saved');fresh()}catch(x){b.disabled=false;toast('Not saved. '+why(x))}
+});
+let drag=null;const zone=e=>e.target.closest?.('.col,.cell'),wipe=()=>document.querySelectorAll('.over').forEach(x=>x.classList.remove('over'));
+main.addEventListener('dragstart',e=>{const c=e.target.closest?.('[data-id]');if(c){drag=c.dataset.id;e.dataTransfer.setData('text/plain',drag);e.dataTransfer.effectAllowed='move'}});
+main.addEventListener('dragover',e=>{const z=zone(e);if(z&&drag){e.preventDefault();if(!z.classList.contains('over')){wipe();z.classList.add('over')}}});
+main.addEventListener('dragend',()=>{drag=null;wipe()});
+main.addEventListener('drop',e=>{const z=zone(e),v=drag&&byId(drag);wipe();drag=null;if(!z||!v)return;e.preventDefault();
+ if(z.dataset.st){if(z.dataset.st!=v.status)save(v,{status:z.dataset.st},'Moved to '+z.dataset.st.replace(/^\S+ /,'').toLowerCase())}
+ else if(key(v.date)!=z.dataset.day){const[y,m,d]=z.dataset.day.split('-').map(Number),t=new Date(y,m-1,d,v.date.getHours(),v.date.getMinutes());save(v,{date:t},'Moved to '+D(t))}});
+
+/* ---------- live data ---------- */
+const pay=r=>{let p=r?.payload??r?.structuredContent;if(p==null)p=r?.content?.find(b=>b.type=='text')?.text;if(typeof p=='string')try{p=JSON.parse(p)}catch{}return p};
+const rowsQ=(ds,filter,extra)=>({data:{mode:'rows',data_source_url:'collection://'+ds,limit:100,...(filter?{filter:{type:'group',operator:'and',filters:[filter]}}:{}),...extra}});
+const stF=(c,not)=>c.stype=='status'?{type:'property',property:'Status',propertyType:'status',operator:not?'status_is_not':'status_is',value:{type:'is_option',value:PUB}}:{type:'property',property:'Status',propertyType:'select',operator:not?'enum_is_not':'enum_is',value:{type:'exact',value:PUB}};
+const SRC={};
+for(const k in CH){SRC[k+'live']=[N,Q,rowsQ(CH[k].ds,stF(CH[k],true)),p=>p.results];SRC[k+'pub']=[N,Q,rowsQ(CH[k].ds,stF(CH[k]),{sort:[{property:'Publish Date',direction:'descending'}]}),p=>p.results]}
+SRC.score=[N,Q,rowsQ(SCORE),p=>p.results];SRC.goals=[N,Q,rowsQ(GOALS),p=>p.results];SRC.exps=[N,Q,rowsQ(EXPS),p=>p.results];
+SRC.hq=[N,F,{id:HQ},p=>p.text];SRC.play=[N,F,{id:PLAY},p=>p.text];
+SRC.yt=['vidIQ','vidiq_user_channels',{},p=>{const c=p.channels?.find(c=>c.handle==CH.tech.handle);if(!c||c.subscriberCount==null)throw{message:'the channel isn’t in vidIQ.'};return c}];
+function take(k,r){try{const x=SRC[k][3](pay(r));if(x==null)throw{message:'Notion sent an answer this page couldn’t read.'};S.data[k]=x;delete S.err[k];if(SRC[k][0]==N)S.stamp=Math.max(S.stamp,r.cache?.storedAt||Date.now())}catch(e){S.err[k]=e.message}}
+function fail(k,e){S.err[k]=SRC[k][0]==N?why(e):(e.code=='server_not_connected'||e.code=='needs_reauth'?'connect vidIQ in Claude settings.':e.message||'vidIQ didn’t answer.');if(/^(needs_reauth|server_not_connected|not_in_manifest|blocked_by_policy|not_granted|consent_required)$/.test(e.code))delete S.data[k]}
+let due;const soon=()=>{clearTimeout(due);due=setTimeout(draw,60)};
+async function retry(){for(const k in S.err)try{take(k,await mcp.callTool(SRC[k][0],SRC[k][1],SRC[k][2]))}catch(e){fail(k,e)}draw(true)}
+async function start(d){
+ if(d?.S){Object.assign(S,d.S);drafts=d.drafts||{}}
+ route();
+ mcp=await window.claude?.use?.('mcp').catch(()=>null);
+ if(!mcp){$('#sync').textContent='';main.innerHTML='<h1>Open this page in Claude</h1><p class="lead">Channel HQ reads your pipelines through your own Notion connection, so it only works while you’re signed in to Claude.</p>';return}
+ for(const k in SRC){const[s,t,i]=SRC[k];mcp.watchTool(s,t,i,ev=>{ev.type=='data'?take(k,ev.result):fail(k,ev.error);soon()},{cache:{staleTime:6e4,gcTime:864e5},refetchInterval:3e5})}
+ if(d?.dlg){const t=setInterval(()=>{if(ready()){clearInterval(t);open(d.dlg.id=='new'?null:d.dlg.id,d.dlg.vals)}},300);setTimeout(()=>clearInterval(t),2e4)}
+}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({S:{ch:S.ch,month:S.month,q:S.q,f:S.f,more:S.more},drafts,dlg:S.open?{id:S.open,vals:fields()}:null}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>
