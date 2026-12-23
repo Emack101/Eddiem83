@@ -198,7 +198,7 @@ function props(v,p){
   if(k=='date'){if(!x)o['date:Publish Date:start']=null;else{const t=p.time??v.time;o['date:Publish Date:start']=t?x.toISOString():key(x);o['date:Publish Date:is_datetime']=t?1:0}}}
  return o;
 }
-const why=e=>({needs_reauth:'Reconnect Notion in Claude settings, under Connectors.',server_not_connected:'Notion isn’t connected. Check Claude settings, under Connectors.',approval_required:'That change needs your approval in Claude.',not_in_manifest:'This page isn’t allowed to use that connector.',blocked_by_policy:'That Notion action is unavailable to this page.'}[e?.code]||e?.message||'Something went wrong.');
+const why=e=>/usage.?limit|allowance/i.test((e?.code||'')+(e?.message||''))?'Notion has hit its usage limit for now. Try again in about an hour.':({needs_reauth:'Reconnect Notion in Claude settings, under Connectors.',server_not_connected:'Notion isn’t connected. Check Claude settings, under Connectors.',approval_required:'That change needs your approval in Claude.',not_in_manifest:'This page isn’t allowed to use that connector.',blocked_by_policy:'That Notion action is unavailable to this page.'}[e?.code]||e?.message||'Something went wrong.');
 const act=(tool,input)=>mcp?mcp.callTool(N,tool,input):Promise.reject({message:'Notion isn’t available in this view.'});
 const fresh=()=>mcp?.invalidate(N,Q).catch(()=>{});
 async function save(v,patch,msg,undoable=true){
@@ -411,14 +411,19 @@ main.addEventListener('drop',e=>{const z=zone(e),v=drag&&byId(drag);wipe();drag=
 
 /* ---------- live data ---------- */
 const pay=r=>{let p=r?.payload??r?.structuredContent;if(p==null)p=r?.content?.find(b=>b.type=='text')?.text;if(typeof p=='string')try{p=JSON.parse(p)}catch{}return p};
-const rowsQ=(ds,filter,extra)=>({data:{mode:'rows',data_source_url:'collection://'+ds,limit:100,...(filter?{filter:{type:'group',operator:'and',filters:[filter]}}:{}),...extra}});
-const stF=(c,not)=>c.stype=='status'?{type:'property',property:'Status',propertyType:'status',operator:not?'status_is_not':'status_is',value:{type:'is_option',value:PUB}}:{type:'property',property:'Status',propertyType:'select',operator:not?'enum_is_not':'enum_is',value:{type:'exact',value:PUB}};
+/* Saved views, not row queries: Notion rations row queries for the whole workspace. */
+const viewQ=(db,v,extra)=>({data:{mode:'view',view_url:`https://app.notion.com/p/${db}?v=${v}`,page_size:100,...extra}});
+const COLS=['Title','Status','Format','Lane','Publish Date','Views (7 days)','Subs Gained','Video Link','Thumbnail Done','Priority','Hook','Description','Notes'];
 const SRC={};
-for(const k in CH){SRC[k+'live']=[N,Q,rowsQ(CH[k].ds,stF(CH[k],true)),p=>p.results];SRC[k+'pub']=[N,Q,rowsQ(CH[k].ds,stF(CH[k]),{sort:[{property:'Publish Date',direction:'descending'}]}),p=>p.results]}
-SRC.score=[N,Q,rowsQ(SCORE),p=>p.results];SRC.goals=[N,Q,rowsQ(GOALS),p=>p.results];SRC.exps=[N,Q,rowsQ(EXPS),p=>p.results];
+SRC.techlive=[N,Q,viewQ('7759da60eb25451789217d495f5669df','1289c9378cbd4f14a3a00b61c016321e'),p=>p.results];
+SRC.techpub=[N,Q,viewQ('7759da60eb25451789217d495f5669df','4044efe0cfa38123a9d9000ce5cc8dff',{filter_properties:COLS}),p=>p.results];
+SRC.carlive=[N,Q,viewQ('42f4efe0cfa38185b33ad5042243b50c','42f4efe0cfa3817a80c7000c2fb34ad5'),p=>p.results]; // holds published videos too
+SRC.score=[N,Q,viewQ('41b4efe0cfa381eab39fce41dd625e60','41b4efe0cfa381aab8af000cd2d8d79d'),p=>p.results];
+SRC.goals=[N,Q,viewQ('fde3dbdb3e5e4c25891eec216a0ac581','9282d5c1ac374e68a54e3ed87cb1a118'),p=>p.results];
+SRC.exps=[N,Q,viewQ('41b4efe0cfa3810db479dfd616c4a270','41b4efe0cfa381579520000c9cf37b36'),p=>p.results];
 SRC.hq=[N,F,{id:HQ},p=>p.text];SRC.play=[N,F,{id:PLAY},p=>p.text];
 SRC.yt=['vidIQ','vidiq_user_channels',{},p=>{const c=p.channels?.find(c=>c.handle==CH.tech.handle);if(!c||c.subscriberCount==null)throw{message:'the channel isn’t in vidIQ.'};return c}];
-function take(k,r){try{const x=SRC[k][3](pay(r));if(x==null)throw{message:'Notion sent an answer this page couldn’t read.'};S.data[k]=x;delete S.err[k];if(SRC[k][0]==N)S.stamp=Math.max(S.stamp,r.cache?.storedAt||Date.now())}catch(e){S.err[k]=e.message}}
+function take(k,r){try{const p=pay(r);if(p?.error)throw{message:why(p.error)};const x=SRC[k][3](p);if(x==null)throw{message:'Notion sent an answer this page couldn’t read.'};S.data[k]=x;if(k=='carlive')S.data.carpub=[];delete S.err[k];if(SRC[k][0]==N)S.stamp=Math.max(S.stamp,r.cache?.storedAt||Date.now())}catch(e){S.err[k]=e.message}}
 function fail(k,e){S.err[k]=SRC[k][0]==N?why(e):(e.code=='server_not_connected'||e.code=='needs_reauth'?'connect vidIQ in Claude settings.':e.message||'vidIQ didn’t answer.');if(/^(needs_reauth|server_not_connected|not_in_manifest|blocked_by_policy|not_granted|consent_required)$/.test(e.code))delete S.data[k]}
 let due;const soon=()=>{clearTimeout(due);due=setTimeout(draw,60)};
 async function retry(){for(const k in S.err)try{take(k,await mcp.callTool(SRC[k][0],SRC[k][1],SRC[k][2]))}catch(e){fail(k,e)}draw(true)}
@@ -427,7 +432,7 @@ async function start(d){
  route();
  mcp=await window.claude?.use?.('mcp').catch(()=>null);
  if(!mcp){$('#sync').textContent='';main.innerHTML='<h1>Open this page in Claude</h1><p class="lead">Channel HQ reads your pipelines through your own Notion connection, so it only works while you’re signed in to Claude.</p>';return}
- for(const k in SRC){const[s,t,i]=SRC[k];mcp.watchTool(s,t,i,ev=>{ev.type=='data'?take(k,ev.result):fail(k,ev.error);soon()},{cache:{staleTime:6e4,gcTime:864e5},refetchInterval:3e5})}
+ for(const k in SRC){const[s,t,i]=SRC[k];mcp.watchTool(s,t,i,ev=>{ev.type=='data'?take(k,ev.result):fail(k,ev.error);soon()},{cache:{staleTime:3e5,gcTime:864e5},refetchInterval:18e5})}
  if(d?.dlg){const t=setInterval(()=>{if(ready()){clearInterval(t);open(d.dlg.id=='new'?null:d.dlg.id,d.dlg.vals)}},300);setTimeout(()=>clearInterval(t),2e4)}
 }
 const hot=window.claude?.hot;
